@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-label="Night-shift recovery ritual illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="960" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#121210"/>
+      <stop offset=".45" stop-color="#223a34"/>
+      <stop offset="1" stop-color="#7e5e1e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(704 202) rotate(116) scale(300 430)">
+      <stop stop-color="#e6c882" stop-opacity=".9"/>
+      <stop offset=".44" stop-color="#daa599" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#121210" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="path" x1="222" y1="462" x2="714" y2="250" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a9c0a0" stop-opacity=".12"/>
+      <stop offset=".5" stop-color="#9bbed1" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#e6c882" stop-opacity=".5"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="960" height="520" rx="24" fill="url(#sky)"/>
+  <rect width="960" height="520" rx="24" fill="url(#glow)"/>
+  <circle cx="735" cy="118" r="62" fill="#f7f7f5" opacity=".92"/>
+  <circle cx="760" cy="96" r="62" fill="#223a34"/>
+  <g opacity=".5" fill="#f7f7f5">
+    <circle cx="120" cy="80" r="2"/>
+    <circle cx="188" cy="152" r="1.8"/>
+    <circle cx="274" cy="70" r="2.4"/>
+    <circle cx="418" cy="116" r="1.6"/>
+    <circle cx="842" cy="198" r="2.2"/>
+    <circle cx="675" cy="68" r="1.7"/>
+  </g>
+  <path d="M-20 424c132-56 242-66 330-30 76 31 149 27 220-12 126-69 268-46 453 72v66H-20Z" fill="#121210" opacity=".46"/>
+  <path d="M150 466c84-108 174-160 270-157 101 3 173-31 216-102 54 106 116 193 186 259Z" fill="url(#path)" opacity=".82"/>
+  <path d="M425 468c38-65 82-108 132-129" fill="none" stroke="#f7f7f5" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18"/>
+  <g filter="url(#soft)" opacity=".42">
+    <ellipse cx="642" cy="340" rx="110" ry="34" fill="#e6c882"/>
+  </g>
+  <g transform="translate(592 250)">
+    <rect x="0" y="72" width="154" height="104" rx="18" fill="#f7f7f5" opacity=".94"/>
+    <rect x="18" y="92" width="118" height="10" rx="5" fill="#9bbed1"/>
+    <rect x="18" y="114" width="86" height="10" rx="5" fill="#a9c0a0"/>
+    <rect x="18" y="136" width="104" height="10" rx="5" fill="#e6c882"/>
+    <circle cx="128" cy="34" r="24" fill="#daa599"/>
+    <path d="M88 66c10-25 25-38 43-38 18 0 32 12 43 38" fill="none" stroke="#f7f7f5" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(214 190)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M98 12c42 20 71 62 71 111 0 68-55 123-123 123-15 0-29-3-43-8 22 26 56 42 93 42 68 0 123-55 123-123 0-64-49-117-111-122Z" fill="#f7f7f5" opacity=".93"/>
+    <path d="M109 228c43-94 127-123 212-108-13 84-66 146-159 150-26 1-45-6-53-42Z" fill="#a9c0a0"/>
+    <path d="M148 229c42-39 90-60 144-66" fill="none" stroke="#3f5739" stroke-width="8"/>
+    <g fill="#e6c882" stroke="none">
+      <circle cx="84" cy="0" r="8"/>
+      <circle cx="209" cy="64" r="8"/>
+      <circle cx="218" cy="206" r="8"/>
+      <circle cx="84" cy="286" r="8"/>
+      <circle cx="-34" cy="206" r="8"/>
+      <circle cx="-25" cy="64" r="8"/>
+    </g>
+  </g>
+</svg>

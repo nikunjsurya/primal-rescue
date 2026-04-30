@@ -9,6 +9,8 @@ const APP_SHELL = [
   'icon-192.png',
   'icon-512.png',
   'apple-touch-icon.png',
+  'reset-visual.svg',
+  'reset-visual.png',
 ].map(path => new URL(path, APP_SCOPE).toString());
 
 self.addEventListener('install', event => {

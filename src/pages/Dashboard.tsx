@@ -54,6 +54,14 @@ export default function Dashboard() {
         trailing={<ModeBadge mode={todayLog.mode} size="sm" />}
       />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
+        <section className="overflow-hidden rounded-lg border border-ink-200 bg-ink-800 shadow-soft dark:border-ink-700">
+          <img
+            src="/reset-visual.svg"
+            alt="Night-shift recovery ritual"
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </section>
+
         <section className="card flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
             <div>
