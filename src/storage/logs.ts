@@ -88,6 +88,18 @@ function numberOrNull(value: unknown, min = 0, max = 100000): number | null {
   return Math.max(min, Math.min(max, Math.round(n)));
 }
 
+function stringList(value: unknown, maxItems = 100): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim().slice(0, 200);
+    if (trimmed) seen.add(trimmed);
+    if (seen.size >= maxItems) break;
+  }
+  return [...seen];
+}
+
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | null {
   return typeof value === 'string' && allowed.includes(value as T) ? (value as T) : null;
 }
@@ -163,6 +175,9 @@ export function emptyLog(cycleDate: string, settings: UserSettings): DailyLog {
       noMusic: null,
       noScreen: null,
     },
+    plan: {
+      completedGoalIds: [],
+    },
     brainFog: {
       brainFogLevel: null,
       energyLevel: null,
@@ -188,6 +203,7 @@ export function normalizeLog(
   const food = isRecord(input.food) ? input.food : {};
   const recovery = isRecord(input.recovery) ? input.recovery : {};
   const techFree = isRecord(input.techFree) ? input.techFree : {};
+  const plan = isRecord(input.plan) ? input.plan : {};
   const brainFog = isRecord(input.brainFog) ? input.brainFog : {};
 
   base.id = stringValue(input.id, `log-${cycleDate}`);
@@ -251,6 +267,10 @@ export function normalizeLog(
     noHeadphones: booleanOrNull(techFree.noHeadphones),
     noMusic: booleanOrNull(techFree.noMusic),
     noScreen: booleanOrNull(techFree.noScreen),
+  };
+
+  base.plan = {
+    completedGoalIds: stringList(plan.completedGoalIds, 50),
   };
 
   base.brainFog = {

@@ -144,6 +144,10 @@ export interface TechFreeLog {
   noScreen: boolean | null;
 }
 
+export interface PlanLog {
+  completedGoalIds: string[];
+}
+
 export interface BrainFogLog {
   brainFogLevel: Level3 | null;
   energyLevel: Level3 | null;
@@ -171,6 +175,7 @@ export interface DailyLog {
   food: FoodLog;
   recovery: RecoveryLog;
   techFree: TechFreeLog;
+  plan: PlanLog;
   brainFog: BrainFogLog;
   checkIns: CheckIn[];
   dailyScore: number;

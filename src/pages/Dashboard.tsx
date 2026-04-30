@@ -9,7 +9,7 @@ import { PillarCard } from '../components/PillarCard';
 import { ScoreBar } from '../components/ScoreBar';
 import { pillarScores, PILLAR_ORDER, scoreWindow } from '../utils/scoring';
 import { MODE_BLURB } from '../utils/mode';
-import { MODE_GOALS } from '../data/modeRecommendations';
+import { MODE_GOALS, type ModeGoal } from '../data/modeRecommendations';
 import { formatCycleDate } from '../utils/cycleDate';
 import { formatDuration } from '../utils/sleepMath';
 
@@ -29,13 +29,19 @@ function nextCheckIn(log: ReturnType<typeof useLogs>['todayLog']): {
   return null;
 }
 
+function goalIdFor(mode: string, goal: ModeGoal, index: number): string {
+  return `${mode}:${index}:${goal.pillar}:${goal.text}`;
+}
+
 export default function Dashboard() {
   const { settings } = useSettings();
-  const { todayLog, todayCycleDate, logs } = useLogs();
+  const { todayLog, todayCycleDate, logs, saveTodayLog } = useLogs();
   if (!todayLog) return null;
 
+  const todayMode = todayLog.mode;
   const scores = pillarScores(todayLog, settings.techFreeGoalMinutes);
-  const goals = MODE_GOALS[todayLog.mode];
+  const goals = MODE_GOALS[todayMode];
+  const completedGoalIds = new Set(todayLog.plan?.completedGoalIds ?? []);
   const next = nextCheckIn(todayLog);
   const hasAnyLog = logs.some(l => l.dailyScore > 0);
   const weekly = scoreWindow(logs, 7);
@@ -46,6 +52,25 @@ export default function Dashboard() {
     (acc, p) => (scores[p] < acc.value ? { key: p, value: scores[p] } : acc),
     { key: PILLAR_ORDER[0], value: 100 }
   );
+
+  function togglePlanGoal(goal: ModeGoal, index: number, checked: boolean) {
+    const goalId = goalIdFor(todayMode, goal, index);
+    void saveTodayLog(todayCycleDate, current => {
+      const nextGoalIds = new Set(current.plan?.completedGoalIds ?? []);
+      if (checked) {
+        nextGoalIds.add(goalId);
+      } else {
+        nextGoalIds.delete(goalId);
+      }
+
+      return {
+        ...current,
+        plan: {
+          completedGoalIds: [...nextGoalIds],
+        },
+      };
+    });
+  }
 
   return (
     <>
@@ -123,12 +148,26 @@ export default function Dashboard() {
             <span className="text-[11px] text-ink-400">{goals.length} small actions</span>
           </div>
           <div className="card space-y-2">
-            {goals.map((goal, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm">
-                <span className="mt-0.5 size-4 shrink-0 rounded-full border border-ink-300 dark:border-ink-600" />
-                <span>{goal.text}</span>
-              </div>
-            ))}
+            {goals.map((goal, i) => {
+              const goalId = goalIdFor(todayMode, goal, i);
+              const isChecked = completedGoalIds.has(goalId);
+              return (
+                <label
+                  key={goalId}
+                  className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 text-sm transition hover:bg-ink-50 dark:hover:bg-ink-700/50"
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={event => togglePlanGoal(goal, i, event.currentTarget.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-ink-700 dark:accent-ink-100"
+                  />
+                  <span className={isChecked ? 'text-ink-400 line-through' : undefined}>
+                    {goal.text}
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </section>
 

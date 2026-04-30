@@ -29,6 +29,9 @@ describe('log validation', () => {
           { type: 'mid_shift', completedAt: '2026-04-30T10:00:00.000Z', answers: { waterDone: true } },
           { type: 'unknown', completedAt: 'bad', answers: {} },
         ],
+        plan: {
+          completedGoalIds: ['normal:0:movement:Hit step target', '', 123, 'normal:0:movement:Hit step target'],
+        },
       },
       DEFAULT_SETTINGS,
     );
@@ -40,6 +43,7 @@ describe('log validation', () => {
     expect(log?.movement.stepEstimate).toBe(0);
     expect(log?.movement.targetSteps).toBe(3000);
     expect(log?.checkIns).toHaveLength(1);
+    expect(log?.plan.completedGoalIds).toEqual(['normal:0:movement:Hit step target']);
     expect(log?.dailyScore).toBeGreaterThan(0);
   });
 });

@@ -75,6 +75,7 @@ const CSV_COLUMNS: { key: string; label: string }[] = [
   { key: 'techFree.completed', label: 'techFreeDone' },
   { key: 'techFree.minutes', label: 'techFreeMinutes' },
   { key: 'techFree.activityType', label: 'techFreeActivity' },
+  { key: 'plan.completedGoalIds', label: 'completedPlanGoals' },
   { key: 'brainFog.brainFogLevel', label: 'brainFog' },
   { key: 'brainFog.energyLevel', label: 'energy' },
   { key: 'brainFog.moodLevel', label: 'mood' },
