@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-label="Insights constellation illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#121210"/>
+      <stop offset=".48" stop-color="#2a2a26"/>
+      <stop offset="1" stop-color="#345168"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 164) rotate(90) scale(210 340)">
+      <stop stop-color="#9bbed1" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#9bbed1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="960" height="360" rx="24" fill="url(#halo)"/>
+  <path d="M238 220 350 128l130 44 104-74 138 100" fill="none" stroke="#f7f7f5" stroke-opacity=".28" stroke-width="3"/>
+  <g fill="#e6c882">
+    <circle cx="238" cy="220" r="9"/>
+    <circle cx="350" cy="128" r="9"/>
+    <circle cx="480" cy="172" r="9"/>
+    <circle cx="584" cy="98" r="9"/>
+    <circle cx="722" cy="198" r="9"/>
+  </g>
+  <g fill="#f7f7f5" opacity=".56">
+    <circle cx="168" cy="96" r="2"/>
+    <circle cx="248" cy="76" r="2.8"/>
+    <circle cx="766" cy="86" r="2.3"/>
+    <circle cx="814" cy="262" r="1.9"/>
+    <circle cx="118" cy="268" r="2.5"/>
+  </g>
+  <g transform="translate(374 198)">
+    <rect width="230" height="84" rx="18" fill="#f7f7f5" opacity=".94"/>
+    <rect x="24" y="23" width="64" height="10" rx="5" fill="#daa599"/>
+    <rect x="24" y="45" width="178" height="10" rx="5" fill="#9bbed1"/>
+    <rect x="24" y="64" width="128" height="10" rx="5" fill="#a9c0a0"/>
+  </g>
+</svg>

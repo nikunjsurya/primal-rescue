@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
+import { PageVisual } from '../components/PageVisual';
 import { generateInsights } from '../utils/insights';
 
 export default function Insights() {
@@ -12,6 +13,8 @@ export default function Insights() {
     <>
       <AppHeader title="Insights" subtitle="Patterns we noticed" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
+        <PageVisual src="/visual-insights.svg" alt="Insights constellation" />
+
         {!enoughData && (
           <div className="card border-dashed text-center">
             <div className="text-2xl">🌱</div>

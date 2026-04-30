@@ -14,6 +14,7 @@ import {
 import { useLogs } from '../hooks/useLogs';
 import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
+import { PageVisual } from '../components/PageVisual';
 import { pillarScores, PILLAR_LABEL, scoreWindow } from '../utils/scoring';
 import { computeSleepDuration } from '../utils/sleepMath';
 
@@ -85,12 +86,19 @@ export default function Progress() {
       <>
         <AppHeader title="Progress" />
         <main className="mx-auto max-w-xl px-4 py-6">
-          <div className="card text-center">
-            <div className="text-2xl">📈</div>
-            <h2 className="mt-2 font-display text-lg">No progress yet</h2>
-            <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
-              Complete at least one check-in to start seeing your trend. Or load 14 days of sample data from Settings.
-            </p>
+          <div className="card overflow-hidden p-0 text-center">
+            <img
+              src="/visual-progress.svg"
+              alt="Progress trend"
+              className="aspect-[16/6] w-full object-cover"
+            />
+            <div className="p-4">
+              <div className="text-2xl">📈</div>
+              <h2 className="mt-2 font-display text-lg">No progress yet</h2>
+              <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
+                Complete at least one check-in to start seeing your trend. Or load 14 days of sample data from Settings.
+              </p>
+            </div>
           </div>
         </main>
       </>
@@ -101,6 +109,8 @@ export default function Progress() {
     <>
       <AppHeader title="Progress" subtitle={`${data.length} days tracked`} />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
+        <PageVisual src="/visual-progress.svg" alt="Progress trend" />
+
         <section className="grid grid-cols-2 gap-3">
           <div className="card">
             <div className="text-xs uppercase tracking-wide text-ink-400">7-day avg</div>

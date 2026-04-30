@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-label="Six recovery pillars illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#121210"/>
+      <stop offset=".48" stop-color="#223a34"/>
+      <stop offset="1" stop-color="#5d3a31"/>
+    </linearGradient>
+    <linearGradient id="line" x1="238" y1="80" x2="720" y2="282" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9bbed1"/>
+      <stop offset=".5" stop-color="#e6c882"/>
+      <stop offset="1" stop-color="#a9c0a0"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="360" rx="24" fill="url(#bg)"/>
+  <circle cx="480" cy="180" r="108" fill="none" stroke="#f7f7f5" stroke-opacity=".1" stroke-width="2"/>
+  <path d="M480 72 574 126v108l-94 54-94-54V126Z" fill="none" stroke="url(#line)" stroke-width="10" stroke-linejoin="round" opacity=".86"/>
+  <g fill="#f7f7f5" opacity=".7">
+    <circle cx="480" cy="72" r="8"/>
+    <circle cx="574" cy="126" r="8"/>
+    <circle cx="574" cy="234" r="8"/>
+    <circle cx="480" cy="288" r="8"/>
+    <circle cx="386" cy="234" r="8"/>
+    <circle cx="386" cy="126" r="8"/>
+  </g>
+  <g transform="translate(442 142)">
+    <path d="M44 80c26-42 72-54 123-42-7 47-38 80-93 82-16 1-27-5-30-40Z" fill="#a9c0a0"/>
+    <path d="M64 78c25-22 53-34 84-38" fill="none" stroke="#3f5739" stroke-width="7" stroke-linecap="round"/>
+    <path d="M65 18c24 13 41 39 41 68 0 43-35 78-78 78-9 0-18-2-27-5 15 17 36 28 60 28 43 0 78-35 78-78 0-40-30-73-69-77Z" fill="#f7f7f5"/>
+  </g>
+  <g fill="#f7f7f5" opacity=".42">
+    <circle cx="150" cy="74" r="3"/>
+    <circle cx="204" cy="235" r="2"/>
+    <circle cx="762" cy="95" r="3"/>
+    <circle cx="812" cy="254" r="2"/>
+  </g>
+</svg>

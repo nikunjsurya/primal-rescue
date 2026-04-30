@@ -3,6 +3,7 @@ import { useLogs } from '../hooks/useLogs';
 import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
 import { ModeBadge } from '../components/ModeBadge';
+import { PageVisual } from '../components/PageVisual';
 import { ToneMessage } from '../components/ToneMessage';
 import { PillarCard } from '../components/PillarCard';
 import { ScoreBar } from '../components/ScoreBar';
@@ -54,13 +55,7 @@ export default function Dashboard() {
         trailing={<ModeBadge mode={todayLog.mode} size="sm" />}
       />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
-        <section className="overflow-hidden rounded-lg border border-ink-200 bg-ink-800 shadow-soft dark:border-ink-700">
-          <img
-            src="/reset-visual.svg"
-            alt="Night-shift recovery ritual"
-            className="aspect-[16/9] w-full object-cover"
-          />
-        </section>
+        <PageVisual src="/reset-visual.svg" alt="Night-shift recovery ritual" shape="hero" />
 
         <section className="card flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3">

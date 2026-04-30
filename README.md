@@ -41,7 +41,7 @@ You can override the cycle date for any log via Edit Today.
 - React 19 + TypeScript + Vite 7
 - Tailwind CSS 3
 - First-party service worker + web app manifest
-- Custom PWA favicon/app icons and dashboard artwork
+- Custom PWA favicon/app icons and original in-app artwork
 - IndexedDB via `idb` for daily logs
 - localStorage for user settings
 - Recharts for progress charts

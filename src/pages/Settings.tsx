@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { useSettings } from '../hooks/useSettings';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
+import { PageVisual } from '../components/PageVisual';
 import { Field } from '../components/OptionGrid';
 import { TimeInput } from '../components/TimeInput';
 import { exportCSV, exportJSON, importJSONFile } from '../storage/export';
@@ -59,6 +60,8 @@ export default function Settings() {
     <>
       <AppHeader title="Settings" subtitle="Tune the app to your real life" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4 pb-12">
+        <PageVisual src="/visual-settings.svg" alt="Settings controls" />
+
         <section className="card flex flex-col gap-3">
           <div className="text-xs uppercase tracking-wide text-ink-400">Schedule</div>
           <div className="flex flex-wrap gap-2">

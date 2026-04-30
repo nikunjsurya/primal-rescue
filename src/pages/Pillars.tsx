@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
+import { PageVisual } from '../components/PageVisual';
 import { ScoreBar } from '../components/ScoreBar';
 import { PILLAR_META } from '../components/PillarCard';
 import { pillarScores, PILLAR_ORDER } from '../utils/scoring';
@@ -87,6 +88,8 @@ export default function Pillars() {
     <>
       <AppHeader title="Pillars" subtitle="What counts, and how you’re tracking" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
+        <PageVisual src="/visual-pillars.svg" alt="Six recovery pillars" />
+
         <div className="card text-sm">
           <div className="text-xs uppercase tracking-wide text-ink-400">Movement phase</div>
           <div className="mt-1 font-display text-base">{PHASE_LABEL[settings.movementPhase]}</div>
