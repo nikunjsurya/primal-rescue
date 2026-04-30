@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
 import { CheckInStep } from '../components/CheckInStep';
-import { Field, OptionGrid, YesNo } from '../components/OptionGrid';
+import { OptionGrid, YesNo } from '../components/OptionGrid';
+import { TimeInput } from '../components/TimeInput';
 import { computeSleepDuration, formatDuration } from '../utils/sleepMath';
 import { computeMode, MODE_BLURB, MODE_LABEL } from '../utils/mode';
 import type { Level3 } from '../types';
@@ -101,14 +102,7 @@ export default function AfterWaking() {
           onNext={next}
           onSkip={next}
         >
-          <Field label="Sleep start">
-            <input
-              type="time"
-              value={sleepStart}
-              onChange={e => setSleepStart(e.target.value)}
-              className="input"
-            />
-          </Field>
+          <TimeInput label="Sleep start" value={sleepStart} onChange={setSleepStart} />
         </CheckInStep>
       )}
 
@@ -122,14 +116,7 @@ export default function AfterWaking() {
           onNext={next}
           onSkip={next}
         >
-          <Field label="Wake time">
-            <input
-              type="time"
-              value={wakeTime}
-              onChange={e => setWakeTime(e.target.value)}
-              className="input"
-            />
-          </Field>
+          <TimeInput label="Wake time" value={wakeTime} onChange={setWakeTime} />
           <div className="mt-2 text-sm text-ink-500 dark:text-ink-400">
             Duration: <span className="font-medium">{formatDuration(duration)}</span>
           </div>

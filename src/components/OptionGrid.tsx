@@ -27,8 +27,10 @@ export function OptionGrid<T extends string | number | boolean>({
         const active = value === opt.value;
         return (
           <button
+            type="button"
             key={String(opt.value)}
             onClick={() => onChange(opt.value)}
+            aria-pressed={active}
             className={`rounded-2xl border px-3 py-3 text-left transition active:scale-[0.98] ${
               active
                 ? 'border-ink-700 bg-ink-700 text-ink-50 dark:border-ink-100 dark:bg-ink-100 dark:text-ink-900'

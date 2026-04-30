@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
 import { Field, OptionGrid } from '../components/OptionGrid';
+import { TimeInput } from '../components/TimeInput';
 import { computeSleepDuration, formatDuration } from '../utils/sleepMath';
 
 export default function EditToday() {
-  const { todayLog, todayCycleDate, saveTodayLog } = useLogs();
+  const { todayLog, todayCycleDate, saveTodayLog, setTodayCycleDate } = useLogs();
   const navigate = useNavigate();
   const [cycleDate, setCycleDate] = useState(todayCycleDate);
 
@@ -57,35 +58,48 @@ export default function EditToday() {
   }
 
   async function save() {
-    await saveTodayLog(cycleDate, current => ({
-      ...current,
-      sleep: {
-        ...current.sleep,
-        sleepStart: sleepStart || null,
-        wakeTime: wakeTime || null,
-        totalSleepMinutes: computeSleepDuration(sleepStart || null, wakeTime || null),
-        brokenSleep: broken,
-        sleepQuality: (quality as 1 | 2 | 3 | 4 | 5 | null) ?? null,
-        brainActiveBeforeSleep: brainActive,
-        notes,
-      },
-      movement: {
-        ...current.movement,
-        stepEstimate: steps ? parseInt(steps, 10) : null,
-        walkedOutside,
-      },
-      gym: {
+    const parsedSteps = steps ? Math.max(0, parseInt(steps, 10) || 0) : null;
+    const parsedTechFree = techFreeMin ? Math.max(0, parseInt(techFreeMin, 10) || 0) : null;
+    await saveTodayLog(cycleDate, current => {
+      const gym = {
         ...current.gym,
         completed: gymCompleted,
-      },
-      food: { ...current.food, ...foodFlags },
-      recovery: { ...current.recovery, ...recovery },
-      techFree: {
-        ...current.techFree,
-        minutes: techFreeMin ? parseInt(techFreeMin, 10) : null,
-        completed: techFreeMin ? parseInt(techFreeMin, 10) > 0 : current.techFree.completed,
-      },
-    }));
+      };
+      if (gymCompleted === true) {
+        gym.alternativeCompleted = null;
+        gym.skippedReason = null;
+      } else if (gymCompleted === false && gym.alternativeCompleted == null) {
+        gym.skippedReason = gym.skippedReason ?? 'no_reason';
+      }
+
+      return {
+        ...current,
+        sleep: {
+          ...current.sleep,
+          sleepStart: sleepStart || null,
+          wakeTime: wakeTime || null,
+          totalSleepMinutes: computeSleepDuration(sleepStart || null, wakeTime || null),
+          brokenSleep: broken,
+          sleepQuality: (quality as 1 | 2 | 3 | 4 | 5 | null) ?? null,
+          brainActiveBeforeSleep: brainActive,
+          notes,
+        },
+        movement: {
+          ...current.movement,
+          stepEstimate: parsedSteps,
+          walkedOutside,
+        },
+        gym,
+        food: { ...current.food, ...foodFlags },
+        recovery: { ...current.recovery, ...recovery },
+        techFree: {
+          ...current.techFree,
+          minutes: parsedTechFree,
+          completed: parsedTechFree != null ? parsedTechFree > 0 : current.techFree.completed,
+        },
+      };
+    });
+    setTodayCycleDate(cycleDate);
     navigate('/');
   }
 
@@ -105,12 +119,20 @@ export default function EditToday() {
         <section className="card space-y-3">
           <div className="text-xs uppercase tracking-wide text-ink-400">Sleep</div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Sleep start">
-              <input type="time" value={sleepStart} onChange={e => setSleepStart(e.target.value)} className="input" />
-            </Field>
-            <Field label="Wake time">
-              <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)} className="input" />
-            </Field>
+            <TimeInput
+              label="Sleep start"
+              value={sleepStart || '00:00'}
+              onChange={setSleepStart}
+              onClear={() => setSleepStart('')}
+              size="compact"
+            />
+            <TimeInput
+              label="Wake time"
+              value={wakeTime || '00:00'}
+              onChange={setWakeTime}
+              onClear={() => setWakeTime('')}
+              size="compact"
+            />
           </div>
           <div className="text-xs text-ink-500 dark:text-ink-400">
             Duration: {formatDuration(computeSleepDuration(sleepStart || null, wakeTime || null))}

@@ -4,6 +4,7 @@ import { useSettings } from '../hooks/useSettings';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
 import { Field } from '../components/OptionGrid';
+import { TimeInput } from '../components/TimeInput';
 import { exportCSV, exportJSON, importJSONFile } from '../storage/export';
 import { TONE_LABEL } from '../utils/tone';
 import { PHASE_LABEL } from '../data/modeRecommendations';
@@ -79,22 +80,18 @@ export default function Settings() {
             })}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Shift start">
-              <input
-                type="time"
-                value={settings.shiftStart}
-                onChange={e => update(s => ({ ...s, shiftStart: e.target.value }))}
-                className="input"
-              />
-            </Field>
-            <Field label="Shift end">
-              <input
-                type="time"
-                value={settings.shiftEnd}
-                onChange={e => update(s => ({ ...s, shiftEnd: e.target.value }))}
-                className="input"
-              />
-            </Field>
+            <TimeInput
+              label="Shift start"
+              value={settings.shiftStart}
+              onChange={value => update(s => ({ ...s, shiftStart: value }))}
+              size="compact"
+            />
+            <TimeInput
+              label="Shift end"
+              value={settings.shiftEnd}
+              onChange={value => update(s => ({ ...s, shiftEnd: value }))}
+              size="compact"
+            />
             <Field label="Commute (min)">
               <input
                 type="number"
@@ -105,30 +102,24 @@ export default function Settings() {
                 className="input"
               />
             </Field>
-            <Field label="Gym target">
-              <input
-                type="time"
-                value={settings.gymTargetTime}
-                onChange={e => update(s => ({ ...s, gymTargetTime: e.target.value }))}
-                className="input"
-              />
-            </Field>
-            <Field label="Target sleep start">
-              <input
-                type="time"
-                value={settings.targetSleepStart}
-                onChange={e => update(s => ({ ...s, targetSleepStart: e.target.value }))}
-                className="input"
-              />
-            </Field>
-            <Field label="Target wake time">
-              <input
-                type="time"
-                value={settings.targetWakeTime}
-                onChange={e => update(s => ({ ...s, targetWakeTime: e.target.value }))}
-                className="input"
-              />
-            </Field>
+            <TimeInput
+              label="Gym target"
+              value={settings.gymTargetTime}
+              onChange={value => update(s => ({ ...s, gymTargetTime: value }))}
+              size="compact"
+            />
+            <TimeInput
+              label="Target sleep start"
+              value={settings.targetSleepStart}
+              onChange={value => update(s => ({ ...s, targetSleepStart: value }))}
+              size="compact"
+            />
+            <TimeInput
+              label="Target wake time"
+              value={settings.targetWakeTime}
+              onChange={value => update(s => ({ ...s, targetWakeTime: value }))}
+              size="compact"
+            />
           </div>
         </section>
 
@@ -166,45 +157,57 @@ export default function Settings() {
 
         <section className="card flex flex-col gap-3">
           <div className="text-xs uppercase tracking-wide text-ink-400">Reminders (display only for MVP)</div>
-          <Field label="After Waking reminder">
-            <input
-              type="time"
-              value={settings.reminderPreferences.afterWaking ?? ''}
-              onChange={e =>
-                update(s => ({
-                  ...s,
-                  reminderPreferences: { ...s.reminderPreferences, afterWaking: e.target.value || null },
-                }))
-              }
-              className="input"
-            />
-          </Field>
-          <Field label="Mid-Shift reminder">
-            <input
-              type="time"
-              value={settings.reminderPreferences.midShift ?? ''}
-              onChange={e =>
-                update(s => ({
-                  ...s,
-                  reminderPreferences: { ...s.reminderPreferences, midShift: e.target.value || null },
-                }))
-              }
-              className="input"
-            />
-          </Field>
-          <Field label="Before Sleep reminder">
-            <input
-              type="time"
-              value={settings.reminderPreferences.beforeSleep ?? ''}
-              onChange={e =>
-                update(s => ({
-                  ...s,
-                  reminderPreferences: { ...s.reminderPreferences, beforeSleep: e.target.value || null },
-                }))
-              }
-              className="input"
-            />
-          </Field>
+          <TimeInput
+            label="After Waking reminder"
+            value={settings.reminderPreferences.afterWaking ?? '17:30'}
+            onChange={value =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, afterWaking: value },
+              }))
+            }
+            onClear={() =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, afterWaking: null },
+              }))
+            }
+            size="compact"
+          />
+          <TimeInput
+            label="Mid-Shift reminder"
+            value={settings.reminderPreferences.midShift ?? '02:00'}
+            onChange={value =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, midShift: value },
+              }))
+            }
+            onClear={() =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, midShift: null },
+              }))
+            }
+            size="compact"
+          />
+          <TimeInput
+            label="Before Sleep reminder"
+            value={settings.reminderPreferences.beforeSleep ?? '07:00'}
+            onChange={value =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, beforeSleep: value },
+              }))
+            }
+            onClear={() =>
+              update(s => ({
+                ...s,
+                reminderPreferences: { ...s.reminderPreferences, beforeSleep: null },
+              }))
+            }
+            size="compact"
+          />
           <p className="text-xs text-ink-400">
             Native push notifications come in Phase 2. For now these times are saved for reference.
           </p>

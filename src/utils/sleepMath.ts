@@ -10,8 +10,12 @@ export function computeSleepDuration(
   const [sh, sm] = sleepStart.split(':').map(Number);
   const [wh, wm] = wakeTime.split(':').map(Number);
   if ([sh, sm, wh, wm].some(n => Number.isNaN(n))) return null;
-  let start = sh * 60 + sm;
+  if (sh < 0 || sh > 23 || wh < 0 || wh > 23 || sm < 0 || sm > 59 || wm < 0 || wm > 59) {
+    return null;
+  }
+  const start = sh * 60 + sm;
   let end = wh * 60 + wm;
+  if (end === start) return null;
   if (end <= start) end += 24 * 60; // wake is "next day"
   return end - start;
 }

@@ -1,5 +1,5 @@
-import { Outlet, Route, Routes } from 'react-router-dom';
-import { LogsProvider } from './hooks/useLogs';
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { LogsProvider } from './hooks/LogsProvider';
 import { useSettings } from './hooks/useSettings';
 import { BottomNav } from './components/BottomNav';
 import Dashboard from './pages/Dashboard';
@@ -13,12 +13,15 @@ import MidShift from './checkins/MidShift';
 import BeforeSleep from './checkins/BeforeSleep';
 
 function Shell() {
+  const location = useLocation();
+  const isCheckIn = location.pathname.startsWith('/checkin/');
+
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="flex-1 pb-2">
         <Outlet />
       </div>
-      <BottomNav />
+      {!isCheckIn && <BottomNav />}
     </div>
   );
 }

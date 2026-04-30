@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { UserSettings } from '../types';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../storage/settings';
+import { DEFAULT_SETTINGS, loadSettings, sanitizeSettings, saveSettings } from '../storage/settings';
 
 export function useSettings() {
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
 
   const update = useCallback((next: UserSettings | ((s: UserSettings) => UserSettings)) => {
     setSettings(prev => {
-      const value = typeof next === 'function' ? (next as (s: UserSettings) => UserSettings)(prev) : next;
+      const value = sanitizeSettings(
+        typeof next === 'function' ? (next as (s: UserSettings) => UserSettings)(prev) : next,
+      );
       saveSettings(value);
       return value;
     });

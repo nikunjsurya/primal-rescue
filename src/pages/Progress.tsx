@@ -9,14 +9,16 @@ import {
   CartesianGrid,
   BarChart,
   Bar,
+  Cell,
 } from 'recharts';
 import { useLogs } from '../hooks/useLogs';
 import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
-import { pillarScores, scoreWindow } from '../utils/scoring';
+import { pillarScores, PILLAR_LABEL, scoreWindow } from '../utils/scoring';
 import { computeSleepDuration } from '../utils/sleepMath';
 
 const FOG_VAL: Record<string, number> = { low: 1, medium: 2, high: 3 };
+const PILLAR_COLORS = ['#9bbed1', '#a9c0a0', '#e6c882', '#6f8f64', '#daa599', '#403f3a'];
 
 export default function Progress() {
   const { settings } = useSettings();
@@ -44,7 +46,7 @@ export default function Progress() {
           recovery: p.recovery,
           techFree: p.techFree,
           steps: l.movement.stepEstimate ?? 0,
-          fog: l.brainFog.brainFogLevel ? FOG_VAL[l.brainFog.brainFogLevel] : 0,
+          fog: l.brainFog.brainFogLevel ? FOG_VAL[l.brainFog.brainFogLevel] : null,
           junkFree: l.food.noJunk === true ? 1 : 0,
           gymDone: l.gym.completed === true ? 1 : 0,
           techFreeMinutes: l.techFree.minutes ?? 0,
@@ -54,6 +56,18 @@ export default function Progress() {
   }, [logs, settings.techFreeGoalMinutes]);
 
   const hasData = data.length > 0;
+  const latestPillarData = useMemo(() => {
+    const latest = data.at(-1);
+    if (!latest) return [];
+    return [
+      { pillar: PILLAR_LABEL.sleep, score: latest.sleep },
+      { pillar: PILLAR_LABEL.movement, score: latest.movement },
+      { pillar: PILLAR_LABEL.gym, score: latest.gym },
+      { pillar: PILLAR_LABEL.food, score: latest.food },
+      { pillar: PILLAR_LABEL.recovery, score: latest.recovery },
+      { pillar: PILLAR_LABEL.techFree, score: latest.techFree },
+    ];
+  }, [data]);
   const weekly = scoreWindow(logs, 7);
   const monthly = scoreWindow(logs, 30);
   const totalGymSessions = logs.filter(l => l.gym.completed === true).length;
@@ -163,7 +177,7 @@ export default function Progress() {
               <LineChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" opacity={0.4} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
-                <YAxis domain={[0, 3]} tick={{ fontSize: 10 }} />
+                <YAxis domain={[1, 3]} tick={{ fontSize: 10 }} />
                 <Tooltip wrapperClassName="!text-xs" />
                 <Line type="monotone" dataKey="fog" stroke="#a96f5f" strokeWidth={2} dot={{ r: 2 }} />
               </LineChart>
@@ -173,20 +187,19 @@ export default function Progress() {
         </section>
 
         <section className="card">
-          <div className="text-xs uppercase tracking-wide text-ink-400">Pillar trend (last day shown)</div>
+          <div className="text-xs uppercase tracking-wide text-ink-400">Last tracked pillar scores</div>
           <div className="mt-2 h-44">
             <ResponsiveContainer>
-              <BarChart data={data.slice(-7)} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <BarChart data={latestPillarData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" opacity={0.4} />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                <XAxis dataKey="pillar" tick={{ fontSize: 10 }} interval={0} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
                 <Tooltip wrapperClassName="!text-xs" />
-                <Bar dataKey="sleep" stackId="a" fill="#9bbed1" />
-                <Bar dataKey="movement" stackId="a" fill="#a9c0a0" />
-                <Bar dataKey="gym" stackId="a" fill="#e6c882" />
-                <Bar dataKey="food" stackId="a" fill="#6f8f64" />
-                <Bar dataKey="recovery" stackId="a" fill="#daa599" />
-                <Bar dataKey="techFree" stackId="a" fill="#403f3a" />
+                <Bar dataKey="score" radius={[4, 4, 0, 0]}>
+                  {latestPillarData.map((_, index) => (
+                    <Cell key={index} fill={PILLAR_COLORS[index]} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

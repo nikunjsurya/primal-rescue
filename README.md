@@ -40,7 +40,7 @@ You can override the cycle date for any log via Edit Today.
 
 - React 19 + TypeScript + Vite 7
 - Tailwind CSS 3
-- vite-plugin-pwa (Workbox + manifest)
+- First-party service worker + web app manifest
 - IndexedDB via `idb` for daily logs
 - localStorage for user settings
 - Recharts for progress charts
@@ -54,6 +54,7 @@ No backend. Local-first by design. Storage layer is modular so Supabase / Fireba
 ```bash
 npm install
 npm run dev      # http://localhost:5173
+npm test         # pure domain/storage validation tests
 npm run build    # type-check + production build
 npm run preview  # serve the built PWA
 ```
@@ -66,7 +67,7 @@ npm run preview  # serve the built PWA
 4. Settings → Load sample data. Open Progress; charts should render 14 days. Open Insights; should show 1-2+ pattern cards.
 5. Settings → Export JSON. File downloads.
 6. Settings → Reset all data. Returns to empty state.
-7. Build the PWA: `npm run build && npm run preview`. Lighthouse PWA audit should pass install + offline criteria.
+7. Build the PWA: `npm run build && npm run preview`. Confirm installability and offline reload after the first visit.
 
 ## Project layout
 
@@ -82,7 +83,7 @@ src/
 └── storage/      # db (idb), logs, settings, export
 ```
 
-All scoring and mode logic is in pure functions in `utils/` - safe targets for unit tests when we add `vitest`.
+Core date, mode, scoring, settings, and import-normalization behavior is covered by Vitest tests.
 
 ## Roadmap
 

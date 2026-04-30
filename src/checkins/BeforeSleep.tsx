@@ -5,6 +5,7 @@ import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
 import { CheckInStep } from '../components/CheckInStep';
 import { Field, OptionGrid, YesNo } from '../components/OptionGrid';
+import { shiftCycleDate } from '../utils/cycleDate';
 
 const SLEEP_TARGETS = [
   { value: '06:00', label: '6 hours', caption: 'Survival floor' },
@@ -22,7 +23,7 @@ const FOOD_OPTIONS = [
 
 export default function BeforeSleep() {
   const { settings } = useSettings();
-  const { todayLog, todayCycleDate, saveTodayLog } = useLogs();
+  const { todayLog, todayCycleDate, saveTodayLog, setTodayCycleDate } = useLogs();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const total = 7;
@@ -72,48 +73,61 @@ export default function BeforeSleep() {
   }
 
   async function commit() {
-    await saveTodayLog(todayCycleDate, current => ({
-      ...current,
-      food: { ...current.food, ...food },
-      gym: {
-        ...current.gym,
-        completed: movementOrGym === 'gym' ? true : movementOrGym === 'none' ? false : current.gym.completed,
-        alternativeCompleted:
-          movementOrGym === 'alt' ? current.gym.alternativeCompleted ?? 'walk_10' : current.gym.alternativeCompleted,
-      },
-      techFree: {
-        ...current.techFree,
-        completed: techFreeDone,
-        minutes: techFreeMinutes,
-      },
-      recovery: {
-        ...current.recovery,
-        silenceOrBreathingDone: recoveryDone,
-        calmResetAfterWork: recoveryDone ?? current.recovery.calmResetAfterWork,
-      },
-      sleep: {
-        ...current.sleep,
-        brainActiveBeforeSleep: screenBeforeSleep,
-        notes: reflection,
-      },
-      checkIns: [
-        ...current.checkIns.filter(c => c.type !== 'before_sleep'),
-        {
-          type: 'before_sleep',
-          completedAt: new Date().toISOString(),
-          answers: {
-            food,
-            movementOrGym,
-            techFreeDone,
-            techFreeMinutes,
-            recoveryDone,
-            screenBeforeSleep,
-            tomorrowSleepTarget,
-            reflection,
-          },
+    await saveTodayLog(todayCycleDate, current => {
+      const gym = { ...current.gym };
+      if (movementOrGym === 'gym') {
+        gym.completed = true;
+        gym.alternativeCompleted = null;
+        gym.skippedReason = null;
+      } else if (movementOrGym === 'alt') {
+        gym.completed = false;
+        gym.alternativeCompleted = current.gym.alternativeCompleted ?? 'walk_10';
+        gym.skippedReason = null;
+      } else if (movementOrGym === 'none') {
+        gym.completed = false;
+        gym.alternativeCompleted = null;
+        gym.skippedReason = current.gym.skippedReason ?? 'no_reason';
+      }
+
+      return {
+        ...current,
+        food: { ...current.food, ...food },
+        gym,
+        techFree: {
+          ...current.techFree,
+          completed: techFreeDone,
+          minutes: techFreeMinutes,
         },
-      ],
-    }));
+        recovery: {
+          ...current.recovery,
+          silenceOrBreathingDone: recoveryDone,
+          calmResetAfterWork: recoveryDone ?? current.recovery.calmResetAfterWork,
+        },
+        sleep: {
+          ...current.sleep,
+          brainActiveBeforeSleep: screenBeforeSleep,
+          notes: reflection,
+        },
+        checkIns: [
+          ...current.checkIns.filter(c => c.type !== 'before_sleep'),
+          {
+            type: 'before_sleep',
+            completedAt: new Date().toISOString(),
+            answers: {
+              food,
+              movementOrGym,
+              techFreeDone,
+              techFreeMinutes,
+              recoveryDone,
+              screenBeforeSleep,
+              tomorrowSleepTarget,
+              reflection,
+            },
+          },
+        ],
+      };
+    });
+    setTodayCycleDate(shiftCycleDate(todayCycleDate, 1));
     navigate('/');
   }
 

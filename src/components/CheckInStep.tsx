@@ -27,7 +27,7 @@ export function CheckInStep({
 }: Props) {
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col">
-      <div className="px-4 pt-2">
+      <div className="mx-auto w-full max-w-xl px-4 pt-2">
         <div className="flex items-center gap-1">
           {Array.from({ length: total }).map((_, i) => (
             <div
@@ -42,7 +42,7 @@ export function CheckInStep({
           Step {step} of {total}
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-4 px-4 py-4">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-4">
         <div>
           <h2 className="font-display text-2xl leading-tight">{title}</h2>
           {caption && (

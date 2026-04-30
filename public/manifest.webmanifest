@@ -1,0 +1,29 @@
+{
+  "name": "6 Pillar Reset Tracker",
+  "short_name": "Reset",
+  "description": "Recovery-first lifestyle tracker for night-shift workers rebuilding sleep, energy, and routine.",
+  "theme_color": "#1c1c19",
+  "background_color": "#f7f7f5",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": ".",
+  "scope": ".",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

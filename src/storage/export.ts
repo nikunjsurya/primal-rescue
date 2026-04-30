@@ -1,6 +1,6 @@
 import type { DailyLog, UserSettings } from '../types';
 import { loadAllLogs, importLogs } from './logs';
-import { loadSettings, saveSettings } from './settings';
+import { loadSettings, sanitizeSettings, saveSettings } from './settings';
 
 interface ExportPayload {
   exportedAt: string;
@@ -10,13 +10,19 @@ interface ExportPayload {
 }
 
 const APP_VERSION = '0.1.0-mvp';
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 export async function buildExportPayload(): Promise<ExportPayload> {
+  const settings = loadSettings();
   return {
     exportedAt: new Date().toISOString(),
     appVersion: APP_VERSION,
-    settings: loadSettings(),
-    logs: await loadAllLogs(),
+    settings,
+    logs: await loadAllLogs(settings),
   };
 }
 
@@ -94,7 +100,8 @@ function csvCell(v: unknown): string {
 }
 
 export async function exportCSV(): Promise<void> {
-  const logs = await loadAllLogs();
+  const settings = loadSettings();
+  const logs = await loadAllLogs(settings);
   const header = CSV_COLUMNS.map(c => c.label).join(',');
   const rows = logs.map(log =>
     CSV_COLUMNS.map(c => csvCell(getNested(log, c.key))).join(',')
@@ -105,8 +112,26 @@ export async function exportCSV(): Promise<void> {
 }
 
 export async function importJSONFile(file: File): Promise<void> {
+  const looksLikeJson =
+    file.type === '' || file.type === 'application/json' || file.name.toLowerCase().endsWith('.json');
+  if (!looksLikeJson) {
+    throw new Error('Import file must be JSON');
+  }
+  if (file.size > MAX_IMPORT_BYTES) {
+    throw new Error('Import file is too large');
+  }
+
   const text = await file.text();
-  const data = JSON.parse(text) as Partial<ExportPayload>;
-  if (data.settings) saveSettings({ ...data.settings } as UserSettings);
-  if (Array.isArray(data.logs)) await importLogs(data.logs as DailyLog[]);
+  const data = JSON.parse(text) as unknown;
+  if (!isRecord(data)) {
+    throw new Error('Import file is not a Reset Tracker export');
+  }
+
+  const nextSettings = 'settings' in data ? sanitizeSettings(data.settings) : loadSettings();
+  if ('settings' in data) saveSettings(nextSettings);
+
+  if ('logs' in data) {
+    if (!Array.isArray(data.logs)) throw new Error('Import logs must be an array');
+    await importLogs(data.logs, nextSettings);
+  }
 }
