@@ -2,6 +2,7 @@ import { createContext } from 'react';
 import type { DailyLog } from '../types';
 
 export interface LogsContextValue {
+  isLoaded: boolean;
   logs: DailyLog[];
   todayCycleDate: string;
   todayLog: DailyLog | undefined;

@@ -129,10 +129,17 @@ export async function importJSONFile(file: File): Promise<void> {
   }
 
   const nextSettings = 'settings' in data ? sanitizeSettings(data.settings) : loadSettings();
-  if ('settings' in data) saveSettings(nextSettings);
 
+  // Validate everything before any persistent write so a malformed file does
+  // not partially clobber existing settings while leaving logs untouched.
+  let logsToImport: unknown[] | null = null;
   if ('logs' in data) {
     if (!Array.isArray(data.logs)) throw new Error('Import logs must be an array');
-    await importLogs(data.logs, nextSettings);
+    logsToImport = data.logs;
+  }
+
+  if ('settings' in data) saveSettings(nextSettings);
+  if (logsToImport) {
+    await importLogs(logsToImport, nextSettings);
   }
 }

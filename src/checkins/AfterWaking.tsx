@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
+import { CheckInLoading } from '../components/CheckInLoading';
 import { CheckInStep } from '../components/CheckInStep';
 import { OptionGrid, YesNo } from '../components/OptionGrid';
 import { TimeInput } from '../components/TimeInput';
@@ -30,6 +31,12 @@ const FOG_OPTIONS = [
 ];
 
 export default function AfterWaking() {
+  const { isLoaded } = useLogs();
+  if (!isLoaded) return <CheckInLoading title="After Waking" />;
+  return <AfterWakingForm />;
+}
+
+function AfterWakingForm() {
   const { todayLog, todayCycleDate, saveTodayLog } = useLogs();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);

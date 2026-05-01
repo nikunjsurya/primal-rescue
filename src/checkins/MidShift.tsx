@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
+import { CheckInLoading } from '../components/CheckInLoading';
 import { CheckInStep } from '../components/CheckInStep';
 import { OptionGrid, YesNo } from '../components/OptionGrid';
 import type { Level3 } from '../types';
@@ -22,6 +23,12 @@ const MICRO_ACTIONS = [
 ];
 
 export default function MidShift() {
+  const { isLoaded } = useLogs();
+  if (!isLoaded) return <CheckInLoading title="Mid-Shift" />;
+  return <MidShiftForm />;
+}
+
+function MidShiftForm() {
   const { todayLog, todayCycleDate, saveTodayLog } = useLogs();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);

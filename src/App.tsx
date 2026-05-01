@@ -1,5 +1,6 @@
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LogsProvider } from './hooks/LogsProvider';
+import { SettingsProvider } from './hooks/SettingsProvider';
 import { useSettings } from './hooks/useSettings';
 import { BottomNav } from './components/BottomNav';
 import Dashboard from './pages/Dashboard';
@@ -26,7 +27,7 @@ function Shell() {
   );
 }
 
-export default function App() {
+function AppRoutes() {
   const { settings } = useSettings();
   return (
     <LogsProvider settings={settings}>
@@ -44,5 +45,13 @@ export default function App() {
         </Route>
       </Routes>
     </LogsProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <SettingsProvider>
+      <AppRoutes />
+    </SettingsProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DailyLog, UserSettings } from '../types';
 import { getCycleDate } from '../utils/cycleDate';
@@ -20,7 +20,12 @@ interface ProviderProps {
 
 export function LogsProvider({ settings, children }: ProviderProps) {
   const [logs, setLogs] = useState<DailyLog[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [cycleDateOverride, setCycleDateOverride] = useState<string | null>(null);
+
+  // Serialize saves so back-to-back updates (e.g., rapid checkbox toggling)
+  // are read-modify-write safely instead of racing on stale snapshots.
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
 
   const fallbackCycleDate = useMemo(
     () => getCycleDate(new Date(), settings),
@@ -35,8 +40,11 @@ export function LogsProvider({ settings, children }: ProviderProps) {
 
   useEffect(() => {
     let cancelled = false;
+    setIsLoaded(false);
     loadAllLogs(settings).then(all => {
-      if (!cancelled) setLogs(all);
+      if (cancelled) return;
+      setLogs(all);
+      setIsLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -54,9 +62,15 @@ export function LogsProvider({ settings, children }: ProviderProps) {
   );
 
   const saveTodayLog = useCallback(
-    async (cycleDate: string, updater: (current: DailyLog) => DailyLog) => {
-      const next = await upsertLog(cycleDate, settings, updater);
-      await refresh();
+    (cycleDate: string, updater: (current: DailyLog) => DailyLog) => {
+      const next = saveQueue.current
+        .catch(() => undefined)
+        .then(async () => {
+          const result = await upsertLog(cycleDate, settings, updater);
+          await refresh();
+          return result;
+        });
+      saveQueue.current = next;
       return next;
     },
     [settings, refresh],
@@ -87,6 +101,7 @@ export function LogsProvider({ settings, children }: ProviderProps) {
 
   const value = useMemo<LogsContextValue>(
     () => ({
+      isLoaded,
       logs: memoLogs,
       todayCycleDate,
       todayLog,
@@ -98,6 +113,7 @@ export function LogsProvider({ settings, children }: ProviderProps) {
       setTodayCycleDate,
     }),
     [
+      isLoaded,
       memoLogs,
       todayCycleDate,
       todayLog,

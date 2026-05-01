@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { useSettings } from '../hooks/useSettings';
 import { AppHeader } from '../components/AppHeader';
+import { CheckInLoading } from '../components/CheckInLoading';
 import { CheckInStep } from '../components/CheckInStep';
 import { Field, OptionGrid, YesNo } from '../components/OptionGrid';
 import { shiftCycleDate } from '../utils/cycleDate';
@@ -22,6 +23,12 @@ const FOOD_OPTIONS = [
 ];
 
 export default function BeforeSleep() {
+  const { isLoaded } = useLogs();
+  if (!isLoaded) return <CheckInLoading title="Before Sleep" />;
+  return <BeforeSleepForm />;
+}
+
+function BeforeSleepForm() {
   const { settings } = useSettings();
   const { todayLog, todayCycleDate, saveTodayLog, setTodayCycleDate } = useLogs();
   const navigate = useNavigate();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primal-rescue-v1';
+const CACHE_NAME = 'primal-rescue-v2';
 const APP_SCOPE = self.registration.scope;
 const INDEX_URL = new URL('index.html', APP_SCOPE).toString();
 const APP_SHELL = [

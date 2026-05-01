@@ -1,19 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLogs } from '../hooks/useLogs';
 import { AppHeader } from '../components/AppHeader';
+import { CheckInLoading } from '../components/CheckInLoading';
 import { Field, OptionGrid } from '../components/OptionGrid';
 import { TimeInput } from '../components/TimeInput';
 import { computeSleepDuration, formatDuration } from '../utils/sleepMath';
 
 export default function EditToday() {
-  const { todayLog, todayCycleDate, saveTodayLog, setTodayCycleDate } = useLogs();
+  const { isLoaded } = useLogs();
+  if (!isLoaded) return <CheckInLoading title="Edit Today" />;
+  return <EditTodayForm />;
+}
+
+function EditTodayForm() {
+  const { todayLog, todayCycleDate, saveTodayLog, loadByDate, setTodayCycleDate } = useLogs();
   const navigate = useNavigate();
   const [cycleDate, setCycleDate] = useState(todayCycleDate);
 
-  // Mirror state for every editable field. We intentionally keep this flat
-  // and dense rather than splitting into 6 separate subforms, since this is
-  // the power-user "fix anything" screen.
+  // Mirror state for every editable field. Re-seed whenever the user picks a
+  // different cycleDate so the form reflects the saved log for that day,
+  // not whatever was on screen for the previously selected day.
   const [sleepStart, setSleepStart] = useState(todayLog?.sleep.sleepStart ?? '');
   const [wakeTime, setWakeTime] = useState(todayLog?.sleep.wakeTime ?? '');
   const [broken, setBroken] = useState<boolean | null>(todayLog?.sleep.brokenSleep ?? null);
@@ -48,6 +55,41 @@ export default function EditToday() {
     todayLog?.techFree.minutes?.toString() ?? ''
   );
   const [notes, setNotes] = useState(todayLog?.sleep.notes ?? '');
+
+  useEffect(() => {
+    let cancelled = false;
+    if (cycleDate === todayCycleDate) return;
+    void loadByDate(cycleDate).then(log => {
+      if (cancelled) return;
+      setSleepStart(log?.sleep.sleepStart ?? '');
+      setWakeTime(log?.sleep.wakeTime ?? '');
+      setBroken(log?.sleep.brokenSleep ?? null);
+      setQuality(log?.sleep.sleepQuality ?? null);
+      setBrainActive(log?.sleep.brainActiveBeforeSleep ?? null);
+      setSteps(log?.movement.stepEstimate?.toString() ?? '');
+      setWalkedOutside(log?.movement.walkedOutside ?? null);
+      setGymCompleted(log?.gym.completed ?? null);
+      setFoodFlags({
+        noJunk: log?.food.noJunk ?? null,
+        waterDone: log?.food.waterDone ?? null,
+        proteinDone: log?.food.proteinDone ?? null,
+        fruitDone: log?.food.fruitDone ?? null,
+        vegetablesDone: log?.food.vegetablesDone ?? null,
+      });
+      setRecovery({
+        silenceOrBreathingDone: log?.recovery.silenceOrBreathingDone ?? null,
+        lowStimulationBlock: log?.recovery.lowStimulationBlock ?? null,
+        calmResetAfterWork: log?.recovery.calmResetAfterWork ?? null,
+        negativeContentAvoided: log?.recovery.negativeContentAvoided ?? null,
+        sunlightExposure: log?.recovery.sunlightExposure ?? null,
+      });
+      setTechFreeMin(log?.techFree.minutes?.toString() ?? '');
+      setNotes(log?.sleep.notes ?? '');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cycleDate, todayCycleDate, loadByDate]);
 
   function flag<T extends Record<string, boolean | null>>(
     obj: T,
