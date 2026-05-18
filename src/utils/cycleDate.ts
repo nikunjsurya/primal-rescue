@@ -11,6 +11,22 @@ const WEEKDAYS: Weekday[] = [
   'saturday',
 ];
 
+// A valid cycle date is a real-calendar YYYY-MM-DD. The roundtrip through
+// toISOString rejects strings like "2026-02-30" that pass the regex but parse
+// to a different date. Centralized so storage, helpers, and forms agree on
+// what is allowed.
+export function isCycleDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T12:00:00`);
+  return !Number.isNaN(d.getTime()) && value === d.toISOString().slice(0, 10);
+}
+
+function assertCycleDate(cycleDate: string, fn: string): void {
+  if (!isCycleDate(cycleDate)) {
+    throw new Error(`${fn}: invalid cycleDate ${JSON.stringify(cycleDate)}`);
+  }
+}
+
 // A "cycle date" is the date the user **woke up on**. For a night-shift worker
 // the wake-up may occur late afternoon, then the shift runs through midnight
 // into the next morning - all of that should be the same cycle. The cycle
@@ -33,17 +49,20 @@ export function getCycleDate(now: Date, settings: UserSettings): string {
 }
 
 export function isWorkday(cycleDate: string, settings: UserSettings): boolean {
+  assertCycleDate(cycleDate, 'isWorkday');
   const d = new Date(cycleDate + 'T12:00:00');
   const wd = WEEKDAYS[d.getDay()];
   return settings.workDays.includes(wd);
 }
 
 export function formatCycleDate(cycleDate: string): string {
+  assertCycleDate(cycleDate, 'formatCycleDate');
   const d = new Date(cycleDate + 'T12:00:00');
   return format(d, 'EEE, MMM d');
 }
 
 export function shiftCycleDate(cycleDate: string, days: number): string {
+  assertCycleDate(cycleDate, 'shiftCycleDate');
   const d = new Date(cycleDate + 'T12:00:00');
   d.setDate(d.getDate() + days);
   return format(d, 'yyyy-MM-dd');

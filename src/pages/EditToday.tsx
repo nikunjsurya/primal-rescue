@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { CheckInLoading } from '../components/CheckInLoading';
 import { Field, OptionGrid } from '../components/OptionGrid';
 import { TimeInput } from '../components/TimeInput';
+import { isCycleDate } from '../utils/cycleDate';
 import { computeSleepDuration, formatDuration } from '../utils/sleepMath';
 
 export default function EditToday() {
@@ -17,6 +18,9 @@ function EditTodayForm() {
   const { todayLog, todayCycleDate, saveTodayLog, loadByDate, setTodayCycleDate } = useLogs();
   const navigate = useNavigate();
   const [cycleDate, setCycleDate] = useState(todayCycleDate);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const cycleDateValid = isCycleDate(cycleDate);
 
   // Mirror state for every editable field. Re-seed whenever the user picks a
   // different cycleDate so the form reflects the saved log for that day,
@@ -59,6 +63,7 @@ function EditTodayForm() {
   useEffect(() => {
     let cancelled = false;
     if (cycleDate === todayCycleDate) return;
+    if (!cycleDateValid) return;
     void loadByDate(cycleDate).then(log => {
       if (cancelled) return;
       setSleepStart(log?.sleep.sleepStart ?? '');
@@ -89,7 +94,7 @@ function EditTodayForm() {
     return () => {
       cancelled = true;
     };
-  }, [cycleDate, todayCycleDate, loadByDate]);
+  }, [cycleDate, cycleDateValid, todayCycleDate, loadByDate]);
 
   function flag<T extends Record<string, boolean | null>>(
     obj: T,
@@ -100,49 +105,60 @@ function EditTodayForm() {
   }
 
   async function save() {
+    if (!cycleDateValid) {
+      setSaveError('Pick a valid date before saving.');
+      return;
+    }
+    setSaveError(null);
+    setSubmitting(true);
     const parsedSteps = steps ? Math.max(0, parseInt(steps, 10) || 0) : null;
     const parsedTechFree = techFreeMin ? Math.max(0, parseInt(techFreeMin, 10) || 0) : null;
-    await saveTodayLog(cycleDate, current => {
-      const gym = {
-        ...current.gym,
-        completed: gymCompleted,
-      };
-      if (gymCompleted === true) {
-        gym.alternativeCompleted = null;
-        gym.skippedReason = null;
-      } else if (gymCompleted === false && gym.alternativeCompleted == null) {
-        gym.skippedReason = gym.skippedReason ?? 'no_reason';
-      }
+    try {
+      await saveTodayLog(cycleDate, current => {
+        const gym = {
+          ...current.gym,
+          completed: gymCompleted,
+        };
+        if (gymCompleted === true) {
+          gym.alternativeCompleted = null;
+          gym.skippedReason = null;
+        } else if (gymCompleted === false && gym.alternativeCompleted == null) {
+          gym.skippedReason = gym.skippedReason ?? 'no_reason';
+        }
 
-      return {
-        ...current,
-        sleep: {
-          ...current.sleep,
-          sleepStart: sleepStart || null,
-          wakeTime: wakeTime || null,
-          totalSleepMinutes: computeSleepDuration(sleepStart || null, wakeTime || null),
-          brokenSleep: broken,
-          sleepQuality: (quality as 1 | 2 | 3 | 4 | 5 | null) ?? null,
-          brainActiveBeforeSleep: brainActive,
-          notes,
-        },
-        movement: {
-          ...current.movement,
-          stepEstimate: parsedSteps,
-          walkedOutside,
-        },
-        gym,
-        food: { ...current.food, ...foodFlags },
-        recovery: { ...current.recovery, ...recovery },
-        techFree: {
-          ...current.techFree,
-          minutes: parsedTechFree,
-          completed: parsedTechFree != null ? parsedTechFree > 0 : current.techFree.completed,
-        },
-      };
-    });
-    setTodayCycleDate(cycleDate);
-    navigate('/');
+        return {
+          ...current,
+          sleep: {
+            ...current.sleep,
+            sleepStart: sleepStart || null,
+            wakeTime: wakeTime || null,
+            totalSleepMinutes: computeSleepDuration(sleepStart || null, wakeTime || null),
+            brokenSleep: broken,
+            sleepQuality: (quality as 1 | 2 | 3 | 4 | 5 | null) ?? null,
+            brainActiveBeforeSleep: brainActive,
+            notes,
+          },
+          movement: {
+            ...current.movement,
+            stepEstimate: parsedSteps,
+            walkedOutside,
+          },
+          gym,
+          food: { ...current.food, ...foodFlags },
+          recovery: { ...current.recovery, ...recovery },
+          techFree: {
+            ...current.techFree,
+            minutes: parsedTechFree,
+            completed: parsedTechFree != null ? parsedTechFree > 0 : current.techFree.completed,
+          },
+        };
+      });
+      setTodayCycleDate(cycleDate);
+      navigate('/');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Save failed. Try again.');
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -153,9 +169,16 @@ function EditTodayForm() {
           <input
             type="date"
             value={cycleDate}
+            required
+            aria-invalid={!cycleDateValid}
             onChange={e => setCycleDate(e.target.value)}
             className="input"
           />
+          {!cycleDateValid && (
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+              Pick a valid date. Cleared dates are not saved.
+            </p>
+          )}
         </Field>
 
         <section className="card space-y-3">
@@ -323,8 +346,17 @@ function EditTodayForm() {
           />
         </section>
 
-        <button onClick={save} className="btn-primary">
-          Save changes
+        {saveError && (
+          <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200">
+            {saveError}
+          </p>
+        )}
+        <button
+          onClick={save}
+          disabled={!cycleDateValid || submitting}
+          className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? 'Saving...' : 'Save changes'}
         </button>
       </main>
     </>

@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from './settings';
-import { normalizeLog } from './logs';
+import { normalizeLog, upsertLog } from './logs';
 
 describe('log validation', () => {
   it('rejects records without a valid cycle date', () => {
     expect(normalizeLog({ cycleDate: 'not-a-date' })).toBeNull();
+  });
+
+  it('upsertLog throws on empty or malformed cycleDate (no ghost record written)', async () => {
+    const identity = <T,>(x: T) => x;
+    await expect(upsertLog('', DEFAULT_SETTINGS, identity)).rejects.toThrow(
+      /invalid cycleDate/,
+    );
+    await expect(upsertLog('2026-13-01', DEFAULT_SETTINGS, identity)).rejects.toThrow(
+      /invalid cycleDate/,
+    );
   });
 
   it('sanitizes imported logs and recomputes derived fields', () => {

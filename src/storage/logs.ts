@@ -15,7 +15,7 @@ import { computeMode } from '../utils/mode';
 import { computeSleepDuration } from '../utils/sleepMath';
 import { scoreDay } from '../utils/scoring';
 import { stepTargetFromPhase } from '../data/modeRecommendations';
-import { isWorkday } from '../utils/cycleDate';
+import { isCycleDate, isWorkday } from '../utils/cycleDate';
 import { getLog, putLog, getAllLogs, deleteLog, clearAllLogs, bulkPutLogs } from './db';
 import { DEFAULT_SETTINGS } from './settings';
 
@@ -57,12 +57,6 @@ const TECH_FREE_ACTIVITIES: Exclude<TechFreeActivity, null>[] = [
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isCycleDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const d = new Date(`${value}T12:00:00`);
-  return !Number.isNaN(d.getTime()) && value === d.toISOString().slice(0, 10);
 }
 
 function isTime(value: unknown): value is string {
@@ -297,6 +291,9 @@ export async function upsertLog(
   settings: UserSettings,
   partial: (current: DailyLog) => DailyLog
 ): Promise<DailyLog> {
+  if (!isCycleDate(cycleDate)) {
+    throw new Error(`upsertLog: invalid cycleDate ${JSON.stringify(cycleDate)}`);
+  }
   const existing = normalizeLog(await getLog(cycleDate), settings) ?? emptyLog(cycleDate, settings);
   const next = partial(existing);
 

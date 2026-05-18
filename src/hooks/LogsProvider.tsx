@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DailyLog, UserSettings } from '../types';
-import { getCycleDate } from '../utils/cycleDate';
+import { getCycleDate, isCycleDate } from '../utils/cycleDate';
 import {
   emptyLog,
   loadAllLogs,
@@ -96,6 +96,12 @@ export function LogsProvider({ settings, children }: ProviderProps) {
   }, [settings, refresh]);
 
   const setTodayCycleDate = useCallback((cycleDate: string) => {
+    if (!isCycleDate(cycleDate)) {
+      // Ignore garbage rather than corrupting the override; surface for
+      // debugging so a caller mistake does not silently disappear.
+      console.warn(`setTodayCycleDate: ignoring invalid cycleDate ${JSON.stringify(cycleDate)}`);
+      return;
+    }
     setCycleDateOverride(cycleDate);
   }, []);
 
