@@ -1,7 +1,7 @@
 {
-  "name": "6 Pillar Reset Tracker",
+  "name": "Reset",
   "short_name": "Reset",
-  "description": "Recovery-first lifestyle tracker for night-shift workers rebuilding sleep, energy, and routine.",
+  "description": "One-screen daily reset tracker for night-shift workers: six pillars, one yes/no, a streak.",
   "theme_color": "#1c1c19",
   "background_color": "#f7f7f5",
   "display": "standalone",

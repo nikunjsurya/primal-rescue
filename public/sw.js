@@ -1,4 +1,5 @@
-const CACHE_NAME = 'primal-rescue-v2';
+// ponytail: bump this by hand on releases that change sw.js or the shell list.
+const CACHE_NAME = 'primal-reset-v3';
 const APP_SCOPE = self.registration.scope;
 const INDEX_URL = new URL('index.html', APP_SCOPE).toString();
 const APP_SHELL = [
@@ -9,12 +10,6 @@ const APP_SHELL = [
   'icon-192.png',
   'icon-512.png',
   'apple-touch-icon.png',
-  'reset-visual.svg',
-  'reset-visual.png',
-  'visual-pillars.svg',
-  'visual-progress.svg',
-  'visual-insights.svg',
-  'visual-settings.svg',
 ].map(path => new URL(path, APP_SCOPE).toString());
 
 self.addEventListener('install', event => {
